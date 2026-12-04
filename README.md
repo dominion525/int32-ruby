@@ -243,6 +243,15 @@ ruby tools/proof.rb --evaluate                                   # 5. 書き写�
 ruby -r ./tools/contract.rb program.rb                           # 7. 呼び出し側の確認（範囲外の値を渡した呼び出しの一覧を標準エラーに出力）
 ```
 
+同じ確かめ（2〜5）は、push のたびに GitHub Actions でも実行している（`.github/workflows/check.yml`）。
+
+## 確かめた環境
+
+| 環境                        | Ruby  | Z3    | RSpec |
+| --------------------------- | ----- | ----- | ----- |
+| macOS（Apple M4）           | 4.0.1 | 5.4.1 | 3.13  |
+| GitHub Actions（Ubuntu 24.04） | 4.0.1 | 5.4.1 | 3.13  |
+
 ## ライセンス
 
 MIT（`LICENSE`）

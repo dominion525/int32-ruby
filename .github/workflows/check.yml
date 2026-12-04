@@ -1,0 +1,42 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0.1'
+          bundler-cache: true
+
+      - name: Install Z3 5.4.1
+        run: |
+          curl -sSL -o z3.zip https://github.com/Z3Prover/z3/releases/download/z3-5.4.1/z3-5.4.1-x64-glibc-2.39.zip
+          unzip -q z3.zip
+          echo "$PWD/z3-5.4.1-x64-glibc-2.39/bin" >> "$GITHUB_PATH"
+
+      - name: Versions
+        run: |
+          ruby -v
+          z3 --version
+
+      - name: Unit specs
+        run: bundle exec rspec spec/int32_spec.rb
+
+      - name: Range check (no operation of lib/ leaves the 32-bit range)
+        run: |
+          INT32_CHECK_OUT=range_check.txt bundle exec rspec -r ./tools/range_check.rb spec/int32_spec.rb
+          cat range_check.txt
+          grep -q '^int32_check: 0 source lines' range_check.txt
+
+      - name: Proofs with Z3
+        run: ruby tools/proof.rb
+
+      - name: Models against the code
+        run: ruby tools/proof.rb --evaluate
